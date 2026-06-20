@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CollabFlow — Premium Task Collaboration Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="3" width="8" height="8" rx="2" fill="url(#logoGradient)" />
+                            <rect x="13" y="3" width="8" height="8" rx="2" fill="url(#logoGradient)" opacity="0.8" />
+                            <rect x="3" y="13" width="8" height="8" rx="2" fill="url(#logoGradient)" opacity="0.6" />
+                            <rect x="13" y="13" width="8" height="8" rx="2" fill="url(#logoGradient)" opacity="0.4" />
+                            <defs>
+                                <linearGradient id="logoGradient" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#8b5cf6" />
+                                    <stop offset="1" stop-color="#ec4899" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </span>
+                    <h1>CollabFlow</h1>
+                </div>
+                <div class="project-tag">
+                    <span class="pulse-indicator"></span>
+                    <span class="project-name">Design System v2</span>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <!-- User Profile Switcher -->
+                <div class="profile-switcher-container">
+                    <span class="switcher-label">Acting As:</span>
+                    <div class="current-user-badge" id="currentUserBadge">
+                        <!-- Filled by JS -->
+                    </div>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Simulation Toggle -->
+                <button class="btn btn-secondary sim-toggle-btn" id="simToggleBtn" title="Toggle simulated live team updates">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                    <span>Live Simulation</span>
+                    <span class="badge-status off" id="simBadge">OFF</span>
+                </button>
+
+                <!-- Share Button -->
+                <button class="btn btn-secondary" id="shareButton" title="Get shareable link / export workspace">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    <span>Share</span>
+                </button>
+
+                <!-- New Task Button -->
+                <button class="btn btn-primary" id="newTaskBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>New Task</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-workspace">
+            
+            <!-- Kanban Board -->
+            <section class="kanban-section">
+                <div class="kanban-board" id="kanbanBoard">
+                    
+                    <!-- To Do Column -->
+                    <div class="kanban-column" data-status="todo" id="col-todo">
+                        <div class="column-header">
+                            <div class="column-title-group">
+                                <span class="column-dot todo"></span>
+                                <h2>To Do</h2>
+                                <span class="task-count" id="count-todo">0</span>
+                            </div>
+                        </div>
+                        <div class="column-body" id="body-todo" ondragover="allowDrop(event)">
+                            <!-- Task cards injected here -->
+                        </div>
+                    </div>
+
+                    <!-- In Progress Column -->
+                    <div class="kanban-column" data-status="inprogress" id="col-inprogress">
+                        <div class="column-header">
+                            <div class="column-title-group">
+                                <span class="column-dot inprogress"></span>
+                                <h2>In Progress</h2>
+                                <span class="task-count" id="count-inprogress">0</span>
+                            </div>
+                        </div>
+                        <div class="column-body" id="body-inprogress" ondragover="allowDrop(event)">
+                            <!-- Task cards injected here -->
+                        </div>
+                    </div>
+
+                    <!-- In Review Column -->
+                    <div class="kanban-column" data-status="inreview" id="col-inreview">
+                        <div class="column-header">
+                            <div class="column-title-group">
+                                <span class="column-dot inreview"></span>
+                                <h2>In Review</h2>
+                                <span class="task-count" id="count-inreview">0</span>
+                            </div>
+                        </div>
+                        <div class="column-body" id="body-inreview" ondragover="allowDrop(event)">
+                            <!-- Task cards injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Done Column -->
+                    <div class="kanban-column" data-status="done" id="col-done">
+                        <div class="column-header">
+                            <div class="column-title-group">
+                                <span class="column-dot done"></span>
+                                <h2>Completed</h2>
+                                <span class="task-count" id="count-done">0</span>
+                            </div>
+                        </div>
+                        <div class="column-body" id="body-done" ondragover="allowDrop(event)">
+                            <!-- Task cards injected here -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Sidebar Panel (Chat & Feed) -->
+            <aside class="sidebar-panel">
+                
+                <!-- Tab Controls -->
+                <div class="sidebar-tabs">
+                    <button class="tab-btn active" data-tab="chat-tab" id="chatTabButton">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <span>Team Chat</span>
+                    </button>
+                    <button class="tab-btn" data-tab="activity-tab" id="activityTabButton">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                        <span>Activity Feed</span>
+                        <span class="activity-dot" id="activityIndicator"></span>
+                    </button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="sidebar-content">
+                    
+                    <!-- Chat Tab -->
+                    <div class="tab-pane active" id="chat-tab">
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages">
+                                <!-- Messages filled by JS -->
+                            </div>
+                            <div class="chat-typing-indicator" id="chatTypingIndicator">
+                                <!-- "Alex is typing..." -->
+                            </div>
+                            <form class="chat-input-area" id="chatForm">
+                                <input type="text" id="chatInput" placeholder="Message team..." autocomplete="off">
+                                <button type="submit" class="chat-send-btn" title="Send message">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Activity Tab -->
+                    <div class="tab-pane" id="activity-tab">
+                        <div class="activity-feed" id="activityFeed">
+                            <!-- Activity list items -->
+                        </div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Create/Edit Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modalTitle">Create New Task</h3>
+                <button class="close-modal" id="closeTaskModal">&times;</button>
+            </div>
+            <form id="taskForm">
+                <input type="hidden" id="modalTaskId">
+                
+                <div class="form-group">
+                    <label for="taskTitleInput">Task Title</label>
+                    <input type="text" id="taskTitleInput" placeholder="e.g., Implement Dark Mode toggle" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="taskStatusInput">Column Status</label>
+                        <select id="taskStatusInput">
+                            <option value="todo">To Do</option>
+                            <option value="inprogress">In Progress</option>
+                            <option value="inreview">In Review</option>
+                            <option value="done">Completed</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="taskPriorityInput">Priority</label>
+                        <select id="taskPriorityInput">
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDescInput">Description</label>
+                    <textarea id="taskDescInput" rows="4" placeholder="Describe the objectives, context, and steps..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Assignees</label>
+                    <div class="assignee-selector" id="assigneeSelector">
+                        <!-- Filled by JS (Checkboxes or chips) -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Checklist Tasks</label>
+                    <div class="checklist-builder" id="checklistBuilder">
+                        <!-- Checklist inputs -->
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="addChecklistItemBtn" style="margin-top: 8px;">
+                        + Add Checklist Item
+                    </button>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelTaskModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Details View Modal -->
+    <div class="modal-overlay" id="taskDetailModal">
+        <div class="modal-container detail-modal">
+            <div class="modal-header">
+                <div class="detail-header-left">
+                    <span class="detail-priority-badge" id="detailPriority">Medium</span>
+                    <span class="detail-status-badge" id="detailStatus">In Progress</span>
+                </div>
+                <button class="close-modal" id="closeDetailModal">&times;</button>
+            </div>
+            
+            <div class="detail-grid">
+                <div class="detail-main">
+                    <h2 class="detail-title" id="detailTitle">Task Title Here</h2>
+                    
+                    <div class="detail-section">
+                        <h4>Description</h4>
+                        <div class="detail-desc" id="detailDesc">No description provided.</div>
+                    </div>
+
+                    <div class="detail-section">
+                        <div class="checklist-progress-container">
+                            <h4>Checklist</h4>
+                            <span class="checklist-fraction" id="detailChecklistFraction">0/0</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="detailChecklistProgress" style="width: 0%;"></div>
+                        </div>
+                        <div class="detail-checklist" id="detailChecklist">
+                            <!-- Checklist items with checkboxes -->
+                        </div>
+                    </div>
+
+                    <!-- Collaboration / Comments Section -->
+                    <div class="detail-section comments-section">
+                        <h4>Comments & Discussion</h4>
+                        <div class="comments-list" id="detailCommentsList">
+                            <!-- Comments filled by JS -->
+                        </div>
+                        <div class="new-comment-input-group">
+                            <textarea id="newCommentInput" rows="2" placeholder="Write a reply or comment..."></textarea>
+                            <div class="comment-actions">
+                                <button class="btn btn-primary btn-sm" id="submitCommentBtn">Post Comment</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-sidebar">
+                    <div class="sidebar-block">
+                        <h5>Assignees</h5>
+                        <div class="detail-assignees" id="detailAssignees">
+                            <!-- Assignee circles/names -->
+                        </div>
+                    </div>
+
+                    <div class="sidebar-block">
+                        <h5>Created</h5>
+                        <div class="detail-timestamp" id="detailCreated">Just now</div>
+                    </div>
+
+                    <div class="sidebar-block">
+                        <h5>Activity log</h5>
+                        <div class="detail-task-history" id="detailTaskHistory">
+                            <!-- Mini task specific history -->
+                        </div>
+                    </div>
+
+                    <div class="detail-actions-block">
+                        <button class="btn btn-secondary btn-full" id="editTaskDetailsBtn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            <span>Edit Task Details</span>
+                        </button>
+                        <button class="btn btn-danger btn-full" id="deleteTaskBtn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            <span>Delete Task</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Workspace Modal -->
+    <div class="modal-overlay" id="shareModal">
+        <div class="modal-container share-modal">
+            <div class="modal-header">
+                <h3>Share / Export Workspace</h3>
+                <button class="close-modal" id="closeShareModal">&times;</button>
+            </div>
+            <div class="share-modal-body">
+                <p>Collaborate by copying the shareable state link or export/import raw project JSON data.</p>
+                
+                <div class="share-group">
+                    <label>Shareable Live State Link</label>
+                    <div class="input-copy-group">
+                        <input type="text" id="shareLinkInput" readonly>
+                        <button class="btn btn-primary" id="copyShareLinkBtn">Copy Link</button>
+                    </div>
+                    <span class="share-tip">This URL encodes the complete board configuration, allowing another tab/user to open it exactly as it is now.</span>
+                </div>
+
+                <hr class="modal-divider">
+
+                <div class="share-row">
+                    <div class="share-column">
+                        <h5>Export Data</h5>
+                        <button class="btn btn-secondary btn-full" id="exportDataBtn">Download Workspace JSON</button>
+                    </div>
+                    <div class="share-column">
+                        <h5>Import Data</h5>
+                        <button class="btn btn-secondary btn-full" id="importDataTriggerBtn">Upload Workspace JSON</button>
+                        <input type="file" id="importFileInput" accept=".json" style="display:none">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="app.js"></script>
+    <script src="simulator.js"></script>
+</body>
+</html>
